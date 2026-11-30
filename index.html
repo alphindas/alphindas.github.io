@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alphin Das, AI Engineer</title>
+<meta name="description" content="Alphin Das — AI engineer building document intelligence, RAG and agent systems on live enterprise data.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Overpass:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a brilliant young engineer's lab at night; confident, kinetic, every claim backed by a real number.
+   IDEA: data in motion — scattered particles assemble into meaning, the way his systems turn messy documents into answers.
+   PICTURE: a live particle field that spells his name and morphs through what he builds; reacts to the cursor.
+   COLOUR and TYPE: deep sea ink #07151c, glacier cyan #7fe3ff, signal magenta #ff3ea5, contour amber #f2a65a; Unbounded + Overpass + JetBrains Mono for data.
+   LAYOUT: full-screen hero, marquee, live parser, animated metrics, flowing pipeline, pinned horizontal projects, search, timeline, giant contact. */
+:root{color-scheme:dark;--bg:#07151c;--bg2:#0b212b;--bg3:#102c38;--ink:#e9f3f5;--soft:#8fa9b2;--cy:#7fe3ff;--mg:#ff3ea5;--am:#f2a65a;--line:rgba(127,227,255,.14)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Overpass,system-ui,sans-serif;overflow-x:clip}
+body.lock{overflow:hidden}
+a{color:inherit}
+::selection{background:var(--mg);color:#fff}
+h1,h2,h3{font-family:Unbounded,Overpass,sans-serif;margin:0;line-height:1.02;text-wrap:balance}
+h2{font-size:clamp(34px,5.6vw,76px);font-weight:900;letter-spacing:-.02em}
+p{margin:0 0 14px;max-width:62ch}
+.wrap{max-width:1280px;margin:0 auto;padding:0 max(5vw,18px)}
+.band{padding:clamp(70px,10vw,150px) 0;position:relative}
+.lede{color:var(--soft);font-size:clamp(17px,1.6vw,20px);margin-top:18px}
+:focus-visible{outline:2px solid var(--mg);outline-offset:4px}
+
+/* grain */
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:90;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* loader */
+#loader{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;flex-direction:column;justify-content:flex-end;padding:max(5vw,18px);transition:clip-path 1s cubic-bezier(.8,0,.2,1);clip-path:inset(0 0 0 0)}
+#loader.out{clip-path:inset(0 0 100% 0)}
+#loader .num{font:900 clamp(90px,22vw,300px)/.85 Unbounded,sans-serif;letter-spacing:-.04em;background:linear-gradient(90deg,var(--cy),var(--mg));-webkit-background-clip:text;background-clip:text;color:transparent}
+#loader .msg{font:14px "JetBrains Mono",monospace;color:var(--soft);margin-top:14px;min-height:1.4em}
+#loader .bar{height:2px;background:var(--line);margin-top:16px}#loader .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cy),var(--mg))}
+
+/* cursor */
+.cur,.ring{position:fixed;left:0;top:0;pointer-events:none;z-index:95;border-radius:50%;transform:translate(-50%,-50%)}
+.cur{width:7px;height:7px;background:var(--mg)}
+.ring{width:38px;height:38px;border:1.5px solid var(--cy);transition:width .25s,height .25s,background .25s,border-color .25s;mix-blend-mode:difference}
+.ring.big{width:78px;height:78px;background:rgba(127,227,255,.12);border-color:var(--mg)}
+@media(hover:none){.cur,.ring{display:none}}
+
+/* nav */
+nav{position:fixed;top:0;left:0;right:0;z-index:50;transition:background .3s,transform .4s}
+nav.solid{background:rgba(7,21,28,.9);border-bottom:1px solid var(--line)}
+nav.hide{transform:translateY(-100%)}
+nav .wrap{display:flex;align-items:center;gap:6px 26px;flex-wrap:wrap;padding-top:16px;padding-bottom:16px}
+nav .logo{font:900 18px Unbounded,sans-serif;text-decoration:none;margin-right:auto;display:flex;gap:10px;align-items:center}
+nav .logo i{width:10px;height:10px;border-radius:50%;background:var(--mg);box-shadow:0 0 14px var(--mg);animation:pulse 2s infinite}
+@keyframes pulse{50%{transform:scale(.55);opacity:.6}}
+nav a.l{text-decoration:none;font-weight:600;font-size:15px;color:var(--soft);position:relative;padding:6px 0}
+nav a.l::after{content:"";position:absolute;left:0;right:100%;bottom:0;height:2px;background:var(--mg);transition:right .3s}
+nav a.l:hover{color:var(--ink)}nav a.l:hover::after{right:0}
+
+/* hero */
+.hero{position:relative;height:100svh;min-height:640px;overflow:hidden;background:radial-gradient(ellipse 80% 60% at 70% 30%,#123544 0,transparent 60%),radial-gradient(ellipse 60% 50% at 10% 90%,#2a0f24 0,transparent 60%),var(--bg)}
+#field{position:absolute;inset:0;width:100%;height:100%}
+.hero .wrap{position:relative;height:100%;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:clamp(30px,6vh,70px);pointer-events:none}
+.hero .wrap>*{pointer-events:auto}
+.tag{display:inline-flex;align-items:center;gap:10px;font:600 14px "JetBrains Mono",monospace;color:var(--cy);border:1px solid var(--line);padding:8px 14px;border-radius:40px;background:rgba(7,21,28,.6);width:fit-content}
+.tag i{width:8px;height:8px;border-radius:50%;background:#5dff9c;box-shadow:0 0 10px #5dff9c}
+.role{font:700 clamp(26px,4vw,54px)/1.1 Unbounded,sans-serif;margin:18px 0 12px;min-height:1.15em}
+.role .scr{color:var(--cy)}
+.hero p{color:var(--soft);font-size:clamp(16px,1.4vw,19px)}
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px}
+.btn{position:relative;display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 26px;border-radius:60px;font:700 15px Overpass,sans-serif;text-decoration:none;border:1.5px solid var(--ink);color:var(--ink);background:transparent;cursor:pointer;overflow:hidden;transition:color .35s;isolation:isolate}
+.btn::before{content:"";position:absolute;inset:0;background:var(--ink);transform:translateY(101%);transition:transform .45s cubic-bezier(.7,0,.2,1);z-index:-1;border-radius:inherit}
+.btn:hover{color:var(--bg)}.btn:hover::before{transform:none}
+.btn.fill{background:linear-gradient(90deg,var(--cy),var(--mg));border-color:transparent;color:var(--bg)}
+.btn.fill::before{background:var(--ink)}
+.scroll-cue{position:absolute;right:max(5vw,18px);bottom:clamp(30px,6vh,70px);font:12px "JetBrains Mono",monospace;color:var(--soft);writing-mode:vertical-rl;display:flex;gap:12px;align-items:center}
+.scroll-cue::after{content:"";width:1px;height:70px;background:linear-gradient(var(--cy),transparent);animation:drip 1.8s infinite}
+@keyframes drip{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+/* marquee */
+.mq{border-block:1px solid var(--line);padding:22px 0;overflow:hidden;background:var(--bg2)}
+.mq .row{display:flex;width:max-content;animation:mq 38s linear infinite}
+.mq .row.r{animation-direction:reverse;animation-duration:46s;margin-top:12px}
+.mq span{font:700 clamp(22px,3vw,40px) Unbounded,sans-serif;padding:0 26px;white-space:nowrap;color:transparent;-webkit-text-stroke:1px rgba(233,243,245,.35)}
+.mq span:nth-child(3n){color:var(--ink);-webkit-text-stroke:0}
+.mq span:nth-child(5n){color:var(--mg);-webkit-text-stroke:0}
+.mq span::after{content:"✦";color:var(--cy);margin-left:52px;-webkit-text-stroke:0;font-size:.6em;vertical-align:middle}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+/* reveal */
+.rv{opacity:0;transform:translateY(40px);transition:opacity 1s cubic-bezier(.2,.7,.2,1),transform 1s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+.split .w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.08em}
+.split .w>span{display:inline-block;transform:translateY(110%);transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+.split.in .w>span{transform:none}
+
+/* parser */
+.parse{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(30px,5vw,70px);align-items:center;margin-top:34px}
+.stage{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.95fr);perspective:1200px}
+.sheet{position:relative;background:#f7f7ef;color:#13242e;padding:22px;font-size:10.5px;line-height:1.5;transform:rotateY(14deg) rotateZ(-2deg);box-shadow:-30px 40px 60px -20px rgba(0,0,0,.7);overflow:hidden;border-radius:3px}
+.sheet::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(0,0,0,.03) 3px 4px);pointer-events:none}
+.sheet .n{font-size:20px;font-weight:800;text-align:center}
+.sheet .c{text-align:center;color:#5a6d75;margin-bottom:8px}
+.sheet .h{font-weight:800;border-bottom:1px solid #13242e;margin:8px 0 4px;font-size:10px}
+.sheet .l{color:#4a5d66}
+.f{border-radius:2px;transition:box-shadow .3s,background .3s}
+.f.got{box-shadow:0 0 0 1.5px #d6127e,0 0 14px rgba(214,18,126,.5);background:rgba(214,18,126,.12)}
+.beam{position:absolute;left:-10%;right:-10%;top:-15%;height:60px;background:linear-gradient(180deg,transparent,rgba(255,62,165,.25) 75%,#ff3ea5 77%,transparent 80%);pointer-events:none;z-index:2;opacity:0}
+.beam.go{animation:beam 3.6s cubic-bezier(.5,0,.5,1) forwards}
+@keyframes beam{0%{opacity:1;top:-15%}95%{opacity:1}100%{top:105%;opacity:0}}
+.json{position:relative;margin:40px 0 0 -26px;z-index:3;background:rgba(11,33,43,.92);border:1px solid var(--line);font:13px/1.7 "JetBrains Mono",monospace;padding:18px;min-height:330px;border-radius:10px;box-shadow:0 30px 60px -20px rgba(0,0,0,.8),0 0 0 1px rgba(255,62,165,.15)}
+.json .t{display:flex;gap:6px;margin-bottom:12px}.json .t i{width:10px;height:10px;border-radius:50%;background:#ff5f57}.json .t i:nth-child(2){background:#febc2e}.json .t i:nth-child(3){background:#28c840}
+.json .t span{margin-left:8px;color:var(--soft);font-size:12px}
+.ln{opacity:0;transform:translateX(-10px);transition:.35s;white-space:pre-wrap;overflow-wrap:anywhere}
+.ln.on{opacity:1;transform:none}
+.k{color:#ff7cc3}.s{color:var(--cy)}.v{color:var(--am)}
+.ok{color:#5dff9c;font-size:12px;margin-top:10px;opacity:0;transition:.4s}.ok.on{opacity:1}
+
+/* metrics */
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px;margin-top:56px}
+.m{position:relative;border:1px solid var(--line);border-radius:22px;padding:28px;background:linear-gradient(160deg,var(--bg2),var(--bg));overflow:hidden;transition:transform .4s,border-color .4s}
+.m:hover{transform:translateY(-6px);border-color:rgba(255,62,165,.5)}
+.m::before{content:"";position:absolute;width:220px;height:220px;right:-80px;top:-80px;background:radial-gradient(circle,rgba(127,227,255,.18),transparent 70%)}
+.m svg{width:92px;height:92px;transform:rotate(-90deg)}
+.m circle{fill:none;stroke-width:7}.m .bg{stroke:var(--line)}
+.m .fg{stroke:url(#gr);stroke-linecap:round;stroke-dasharray:264;stroke-dashoffset:264;transition:stroke-dashoffset 2s cubic-bezier(.2,.8,.2,1)}
+.m .val{font:900 clamp(36px,4vw,52px)/1 Unbounded,sans-serif;margin-top:18px;letter-spacing:-.03em}
+.m .lab{color:var(--soft);font-size:15px;margin-top:8px}
+.m .src{font:12px "JetBrains Mono",monospace;color:var(--am);margin-top:14px}
+
+/* pipeline */
+.pipe{margin-top:50px;border:1px solid var(--line);border-radius:26px;background:radial-gradient(ellipse at 50% 0,#12313e,transparent 70%),var(--bg2);padding:clamp(16px,3vw,36px);overflow:hidden}
+.pipe svg{width:100%;height:auto;display:block}
+.node rect{fill:#0a1c24;stroke:var(--line);stroke-width:1.5}
+.node text{fill:var(--ink);font:600 15px Overpass,sans-serif;text-anchor:middle}
+.node .sub{fill:var(--soft);font-size:12px;font-family:"JetBrains Mono",monospace}
+.node{animation:glow 4s infinite}
+@keyframes glow{0%,100%{filter:none}12%{filter:drop-shadow(0 0 10px #ff3ea5)}}
+.node:nth-of-type(2){animation-delay:.6s}.node:nth-of-type(3){animation-delay:1.2s}.node:nth-of-type(4){animation-delay:1.8s}.node:nth-of-type(5){animation-delay:2.4s}.node:nth-of-type(6){animation-delay:3s}.node:nth-of-type(7){animation-delay:3.4s}
+.wire{fill:none;stroke:rgba(127,227,255,.25);stroke-width:2;stroke-dasharray:6 8;animation:dash 1.2s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-28}}
+.pipe-v{display:none}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px;margin-top:22px}
+.steps div{font-size:15px;color:var(--soft)}.steps b{color:var(--ink);display:block;font-family:Unbounded,sans-serif;font-size:14px;margin-bottom:2px}
+
+/* horizontal projects */
+.hz{position:relative;height:300vh}
+.hz .pin{position:sticky;top:0;height:100vh;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
+.hz .head{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap}
+.prog{width:min(260px,40vw);height:2px;background:var(--line)}.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cy),var(--mg))}
+.track{display:flex;gap:28px;padding:40px max(5vw,18px) 10px;will-change:transform}
+.card{flex:none;width:min(560px,82vw);min-height:min(500px,62vh);border-radius:28px;padding:clamp(24px,3vw,38px);position:relative;overflow:hidden;border:1px solid var(--line);background:var(--bg2);transform-style:preserve-3d;transition:transform .2s ease-out;display:flex;flex-direction:column}
+.card::before{content:"";position:absolute;inset:0;background:radial-gradient(500px circle at var(--mx,50%) var(--my,0%),rgba(255,62,165,.18),transparent 45%);pointer-events:none}
+.card .ix{font:12px "JetBrains Mono",monospace;color:var(--am)}
+.card h3{font-size:clamp(24px,2.6vw,34px);margin:14px 0 14px;font-weight:700}
+.card p{color:var(--soft);font-size:16px}
+.card .stack{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:18px}
+.card .stack span{font:12.5px "JetBrains Mono",monospace;border:1px solid var(--line);border-radius:30px;padding:5px 12px;color:var(--cy)}
+.card .art{height:120px;margin:4px 0 6px;position:relative}
+.badge{display:inline-block;font:600 12px "JetBrains Mono",monospace;color:var(--bg);background:var(--am);border-radius:20px;padding:3px 10px;margin-left:8px;vertical-align:middle}
+
+/* ask */
+.askgrid{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(30px,5vw,70px);margin-top:20px}
+.term{border:1px solid var(--line);border-radius:18px;background:var(--bg2);overflow:hidden}
+.term .bar{display:flex;gap:6px;padding:12px 16px;border-bottom:1px solid var(--line)}.term .bar i{width:10px;height:10px;border-radius:50%;background:#ff5f57}.term .bar i:nth-child(2){background:#febc2e}.term .bar i:nth-child(3){background:#28c840}
+.term form{display:flex;gap:10px;padding:16px}
+.term input{flex:1;min-height:50px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:16px "JetBrains Mono",monospace;padding:0 14px}
+.term input:focus{border-color:var(--mg);outline:none;box-shadow:0 0 0 3px rgba(255,62,165,.25)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 18px}
+.chip{min-height:40px;border-radius:30px;border:1px solid var(--line);background:transparent;color:var(--ink);font:600 14px Overpass,sans-serif;padding:0 14px;cursor:pointer;transition:.25s}
+.chip:hover{border-color:var(--mg);background:rgba(255,62,165,.1)}
+.hits{display:grid;gap:14px;align-content:start}
+.hit{border:1px solid var(--line);border-radius:16px;padding:18px 20px;background:var(--bg2);animation:pop .5s cubic-bezier(.2,.8,.2,1) both}
+.hit:nth-child(2){animation-delay:.1s}.hit:nth-child(3){animation-delay:.2s}
+@keyframes pop{from{opacity:0;transform:translateY(20px) scale(.98)}}
+.hit .top{display:flex;justify-content:space-between;font:13px "JetBrains Mono",monospace;color:var(--soft)}
+.hit .top b{color:var(--am);font-weight:600}
+.meter{height:4px;background:var(--line);border-radius:4px;margin:10px 0 12px;overflow:hidden}.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--cy),var(--mg));animation:grow 1s cubic-bezier(.2,.8,.2,1) both}
+@keyframes grow{from{width:0!important}}
+.hit p{margin:0;font-size:16px}
+mark{background:rgba(255,62,165,.22);color:var(--ink);border-radius:3px;padding:0 3px}
+.note{color:var(--soft);font-size:14px;margin-top:16px}
+.empty{border:1px dashed var(--line);border-radius:16px;padding:22px;color:var(--soft)}
+
+/* timeline */
+.tl{position:relative;margin-top:50px;padding-left:44px}
+.tl::before{content:"";position:absolute;left:11px;top:0;bottom:0;width:2px;background:var(--line)}
+.tl .fillv{position:absolute;left:11px;top:0;width:2px;height:0;background:linear-gradient(var(--cy),var(--mg));box-shadow:0 0 12px var(--mg)}
+.tl li{list-style:none;position:relative;padding:0 0 46px}
+.tl li::before{content:"";position:absolute;left:-41px;top:4px;width:18px;height:18px;border-radius:50%;background:var(--bg);border:2px solid var(--cy)}
+.tl time{font:600 14px "JetBrains Mono",monospace;color:var(--am)}
+.tl h3{font-size:clamp(19px,2vw,26px);margin:8px 0;font-weight:700}
+.tl p{color:var(--soft)}
+.tl ol{padding:0;margin:0}
+
+/* skills grid */
+.skg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:46px}
+.sk{border:1px solid var(--line);border-radius:18px;padding:22px;background:var(--bg2);transition:.35s}
+.sk:hover{border-color:var(--cy);transform:translateY(-4px)}
+.sk h3{font-size:16px;font-weight:700;color:var(--cy);margin-bottom:12px}
+.sk div{display:flex;flex-wrap:wrap;gap:6px}
+.sk span{font-size:14px;background:var(--bg3);border-radius:8px;padding:4px 10px}
+
+/* contact */
+.contact{text-align:left;overflow:hidden}
+.big{font:900 clamp(52px,13vw,200px)/.9 Unbounded,sans-serif;letter-spacing:-.04em;color:transparent;-webkit-text-stroke:1.5px rgba(233,243,245,.5);background:linear-gradient(90deg,var(--cy),var(--mg)) no-repeat 0 0/0% 100%;-webkit-background-clip:text;background-clip:text;transition:background-size 1.2s cubic-bezier(.7,0,.2,1)}
+.big.in,.big:hover{background-size:100% 100%}
+.mail{display:inline-block;margin-top:40px;font:700 clamp(20px,3.4vw,40px) Unbounded,sans-serif;text-decoration:none;border-bottom:3px solid var(--mg);padding-bottom:6px}
+.contact .btns{margin-top:30px}
+footer{border-top:1px solid var(--line);padding:26px 0;color:var(--soft);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+
+
+/* WebGL layer + giant name */
+#gl{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:none}
+html.gl #gl{display:block}html.gl #field{display:none}
+body{background:radial-gradient(ellipse 70% 50% at 75% 20%,#123544 0,transparent 60%) fixed,radial-gradient(ellipse 60% 50% at 0% 100%,#2a0f24 0,transparent 60%) fixed,var(--bg)}
+header,section,footer,.mq{position:relative;z-index:1}
+html.gl .hero{background:none}
+.nm{display:none;font:900 clamp(64px,13.5vw,210px)/.86 Unbounded,sans-serif;letter-spacing:-.05em;margin:0 0 8px;pointer-events:none;user-select:none}
+html.gl .nm{display:block}
+.nm .ln2{display:block;overflow:hidden;padding-bottom:.06em}
+.nm .ch{display:inline-block;transform:translateY(110%) rotate(8deg);transition:transform 1.3s cubic-bezier(.16,1,.3,1)}
+.nm.in .ch{transform:none}
+.nm .ln2:last-child{color:transparent;-webkit-text-stroke:2px var(--ink);padding-left:.55em}
+.nm .ln2:last-child .ch:hover{color:var(--mg)}
+html.gl .hero .wrap{justify-content:flex-end}
+html.gl .role{font-size:clamp(20px,2.6vw,36px);margin-top:6px}
+.hero .scroll-cue{bottom:90px}
+.hint{font:12px "JetBrains Mono",monospace;color:var(--soft);margin-top:16px}
+html:not(.gl) .hint{display:none}
+#work{background:none!important}
+#ask{background:rgba(11,33,43,.55)!important;}
+.mq{background:rgba(11,33,43,.7);}
+.m,.card,.sk,.term,.hit{background-color:rgba(11,33,43,.88)!important}
+.stagec{position:fixed;right:max(5vw,18px);bottom:22px;transition:opacity .4s;z-index:40;font:12px "JetBrains Mono",monospace;color:var(--soft);display:none;gap:8px;align-items:center;pointer-events:none}
+html.gl .stagec{display:flex}.stagec b{color:var(--cy);font-weight:600}
+@media(max-width:640px){.nm .ln2:last-child{-webkit-text-stroke:1.2px var(--ink)}.stagec{display:none!important}}
+
+/* kinetic band */
+.kin{padding:clamp(40px,7vw,100px) 0;overflow:hidden;border-block:1px solid var(--line)}
+.kl{font:900 clamp(48px,9vw,140px)/1 Unbounded,sans-serif;white-space:nowrap;letter-spacing:-.03em;will-change:transform}
+.kl i{font-style:normal;color:var(--mg);font-size:.4em;vertical-align:middle;margin:0 .3em}
+.kl.o{color:transparent;-webkit-text-stroke:1.5px rgba(127,227,255,.55);margin-top:10px}
+
+/* RAG scrollytelling */
+.rag{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:clamp(24px,4vw,60px);margin-top:40px}
+.rstage-wrap{order:2}
+.rsteps{order:1}
+.rag .rstage-wrap{order:1}.rag .rsteps{order:2}
+.rstage{position:sticky;top:12vh;height:76vh;min-height:520px;border:1px solid var(--line);border-radius:26px;background:rgba(11,33,43,.78);overflow:hidden;box-shadow:0 40px 80px -40px rgba(0,0,0,.8)}
+.rstage::before{content:"";position:absolute;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:34px 34px;opacity:.35;mask-image:radial-gradient(ellipse at center,#000 30%,transparent 75%)}
+.rq{position:absolute;left:18px;right:18px;top:16px;display:flex;gap:10px;align-items:center;font:600 clamp(14px,1.4vw,17px) "JetBrains Mono",monospace;background:var(--bg);border:1px solid rgba(255,62,165,.4);border-radius:14px;padding:12px 14px;z-index:3;box-shadow:0 0 30px -10px var(--mg)}
+.rq-l{font:600 11px Overpass,sans-serif;color:var(--bg);background:var(--mg);border-radius:20px;padding:2px 9px;flex:none}
+.caret{width:2px;height:1.1em;background:var(--cy);animation:blink 1s steps(1) infinite}@keyframes blink{50%{opacity:0}}
+.rstep{position:absolute;left:20px;bottom:16px;font:13px "JetBrains Mono",monospace;color:var(--soft);z-index:3}.rstep b{color:var(--cy);font-weight:600}
+.rdemo{position:absolute;right:20px;bottom:16px;font:11px "JetBrains Mono",monospace;color:var(--soft);opacity:.7;z-index:3}
+.rlegend{position:absolute;right:18px;top:74px;display:flex;gap:14px;font:12px "JetBrains Mono",monospace;color:var(--soft);z-index:3;opacity:0;transition:opacity .5s}
+.rstage[data-step="2"] .rlegend{opacity:1}
+.rlegend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.lk::before{background:var(--cy)}.ls::before{background:var(--mg)}
+.rc{position:absolute;left:0;top:0;border-radius:12px;border:1px solid var(--line);background:#0d2731;padding:10px 12px;font-size:13px;line-height:1.35;color:var(--ink);overflow:hidden;
+ transition:transform .9s cubic-bezier(.65,0,.25,1),width .9s cubic-bezier(.65,0,.25,1),height .9s cubic-bezier(.65,0,.25,1),opacity .6s,border-color .5s,box-shadow .5s,background .5s;will-change:transform}
+.rc .tx{transition:opacity .4s}.rc.line .tx,.rc.line .sc,.rc.line .id{opacity:0}
+.rc.line{background:rgba(233,243,245,.18);border-color:transparent;border-radius:4px}
+.rc .sc{position:absolute;right:8px;bottom:6px;font:600 11px "JetBrains Mono",monospace;color:var(--soft);transition:opacity .4s}
+.rc .id{font:600 10.5px "JetBrains Mono",monospace;color:var(--am);display:block;margin-bottom:3px}
+.rc.kw{border-color:var(--cy);box-shadow:0 0 22px -6px var(--cy)}.rc.kw .sc{color:var(--cy)}
+.rc.se{border-color:var(--mg);box-shadow:0 0 22px -6px var(--mg)}.rc.se .sc{color:var(--mg)}
+.rc.kw.se{border-color:#c79bff;box-shadow:0 0 26px -4px #c79bff}
+.rc.dim{opacity:.12}
+.rc.top{background:#10303c;border-color:rgba(127,227,255,.6)}
+.rc.cited{border-color:var(--am);box-shadow:0 0 0 2px rgba(242,166,90,.5),0 0 30px -6px var(--am)}
+.rc .rk{position:absolute;left:-1px;top:-1px;bottom:-1px;width:0;background:linear-gradient(var(--cy),var(--mg));transition:width .6s;display:flex;align-items:center;justify-content:center;font:900 15px Unbounded,sans-serif;color:var(--bg);overflow:hidden}
+.rc.top .rk{width:30px}.rc.top{padding-left:42px}
+.rans{position:absolute;z-index:2;border-radius:16px;border:1px solid rgba(242,166,90,.5);background:linear-gradient(160deg,#13303b,#0b212b);padding:18px;opacity:0;transform:translateY(20px);transition:opacity .6s .3s,transform .6s .3s;pointer-events:none}
+.rstage[data-step="4"] .rans{opacity:1;transform:none;pointer-events:auto}
+.ra-h{font:600 12px "JetBrains Mono",monospace;color:var(--am);margin-bottom:10px}
+.rans p{font-size:clamp(15px,1.4vw,18px);line-height:1.55;margin:0 0 14px;min-height:5em}
+.cite{display:inline-block;font:700 11px "JetBrains Mono",monospace;background:var(--am);color:var(--bg);border-radius:6px;padding:1px 6px;margin:0 2px;cursor:pointer;vertical-align:2px}
+.ra-f{display:flex;flex-wrap:wrap;gap:8px}.pill{font:12px "JetBrains Mono",monospace;border:1px solid var(--line);border-radius:20px;padding:3px 10px;color:var(--soft)}.pill.ok2{color:#5dff9c;border-color:rgba(93,255,156,.4)}
+.rs{min-height:78vh;display:flex;align-items:center}
+.rs:last-child{min-height:90vh}
+.rs-in{border-left:2px solid var(--line);padding:14px 18px 14px 22px;background:rgba(7,21,28,.55);border-radius:0 14px 14px 0;transition:border-color .5s,opacity .5s;opacity:.35}
+.rs.on .rs-in{border-color:var(--mg);opacity:1}
+.rs-n{font:600 12px "JetBrains Mono",monospace;color:var(--am)}
+.rs h3{font-size:clamp(22px,2.4vw,30px);font-weight:700;margin:8px 0 12px}
+.rs p{color:var(--soft)}.rs p b{color:var(--ink)}.tc{color:var(--cy)!important}.tm{color:var(--mg)!important}
+
+/* glowing animated borders */
+@property --ang{syntax:"<angle>";initial-value:0deg;inherits:false}
+.m,.card{border:1px solid transparent!important;background:linear-gradient(rgba(11,33,43,.9),rgba(11,33,43,.9)) padding-box,linear-gradient(var(--line),var(--line)) border-box!important}
+.m:hover,.card:hover{background:linear-gradient(rgba(11,33,43,.92),rgba(11,33,43,.92)) padding-box,conic-gradient(from var(--ang),transparent 0 60%,var(--cy) 75%,var(--mg) 88%,transparent 100%) border-box!important;animation:spin 3s linear infinite}
+@keyframes spin{to{--ang:360deg}}
+
+@media(max-width:900px){.rag{display:block}.rstage-wrap{position:sticky;top:62px;z-index:1}.rstage{position:relative;top:0;height:56vh;min-height:430px}.rsteps{position:relative;z-index:4}.rs{min-height:85vh;align-items:flex-end;padding-bottom:6vh}
+ .rs-in{background:rgba(7,21,28,.92);border:1px solid var(--line);border-left:3px solid var(--mg);border-radius:14px;padding:16px 18px;opacity:1;position:relative;z-index:4}.rc{font-size:11.5px;padding:7px 9px}.rc .id{display:none}.rlegend{display:none}.rstage[data-step="2"] .rc .sc{display:none}}
+
+/* capability tabs */
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:36px}
+.tab{text-align:left;border:1px solid var(--line);border-radius:16px;background:rgba(11,33,43,.8);color:var(--ink);padding:14px 16px;cursor:pointer;font:inherit;text-decoration:none;transition:border-color .3s,background .3s,transform .3s}
+.tab b{display:block;font:700 15px Unbounded,sans-serif}.tab span{display:block;font-size:13.5px;color:var(--soft);margin-top:4px}
+.tab:hover{transform:translateY(-3px);border-color:rgba(127,227,255,.5)}
+.tab.on{border-color:var(--mg);background:linear-gradient(160deg,rgba(255,62,165,.16),rgba(11,33,43,.9));box-shadow:0 10px 40px -14px var(--mg)}
+.pane-txt h3{font-size:clamp(22px,2.4vw,30px);margin-bottom:14px}
+.pane-txt p{color:var(--soft)}
+.caps{list-style:none;padding:0;margin:18px 0 22px;display:grid;gap:8px}
+.caps li{padding-left:22px;position:relative}.caps li::before{content:"";position:absolute;left:0;top:.55em;width:10px;height:10px;border-radius:3px;background:linear-gradient(135deg,var(--cy),var(--mg))}
+.pane{animation:paneIn .6s cubic-bezier(.2,.8,.2,1)}@keyframes paneIn{from{opacity:0;transform:translateY(16px)}}
+.demo-note{font:11px "JetBrains Mono",monospace;color:var(--soft);margin-top:12px;text-align:left;opacity:.75}
+.ag{border:1px solid var(--line);border-radius:20px;background:rgba(11,33,43,.9);padding:18px;display:grid;gap:14px}
+.ag-graph svg{width:100%;height:auto;display:block}
+.ag-e{fill:none;stroke:rgba(127,227,255,.2);stroke-width:2;stroke-dasharray:5 6}
+.ag-e.on{stroke:var(--mg);stroke-dasharray:none;filter:drop-shadow(0 0 4px var(--mg))}
+.ag-n circle{fill:#0c2530;stroke:var(--line);stroke-width:2;transition:.4s}
+.ag-n text{fill:var(--ink);font:600 11px Overpass,sans-serif;text-anchor:middle}
+.ag-n.on circle{stroke:var(--cy);fill:#12384a;filter:drop-shadow(0 0 10px var(--cy))}
+.ag-n.done circle{stroke:#5dff9c}
+.ag-log{font:12.5px/1.75 "JetBrains Mono",monospace;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;height:190px;overflow:hidden}
+.ag-log div{white-space:pre-wrap;animation:paneIn .35s}
+.ag-log .a{color:var(--mg)}.ag-log .t{color:var(--cy)}.ag-log .g{color:#5dff9c}.ag-log .y{color:var(--am)}
+.ag-ok{display:flex;justify-content:space-between;align-items:center;gap:12px;opacity:0;transition:.4s;font-size:15px;color:var(--am)}
+.ag-ok.on{opacity:1}.ag-ok .btn{min-height:42px;padding:0 18px}
+.fc{border:1px solid var(--line);border-radius:20px;background:rgba(11,33,43,.9);padding:18px}
+.fc svg{width:100%;height:auto;display:block}
+.fc-band{fill:rgba(127,227,255,.16);stroke:none}
+.fc-p50{fill:none;stroke:var(--mg);stroke-width:3;filter:drop-shadow(0 0 6px var(--mg))}
+.fc-act{fill:var(--am)}
+.fc-ax{stroke:var(--line)}.fc-t{fill:var(--soft);font:11px "JetBrains Mono",monospace}
+.fc-k{display:flex;flex-wrap:wrap;gap:16px;font:12px "JetBrains Mono",monospace;color:var(--soft);margin-top:10px}
+.fc-k span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-2px}
+.k1::before{background:rgba(127,227,255,.35)}.k2::before{background:var(--mg)}.k3::before{background:var(--am);border-radius:50%!important}
+@media(max-width:900px){.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.parse,.askgrid{grid-template-columns:minmax(0,1fr)}
+ .hz{height:auto}.hz .pin{position:static;height:auto;overflow:visible;padding:80px 0}.track{flex-direction:column;transform:none!important;padding-inline:max(5vw,18px)}.card{width:100%;min-height:0}.prog{display:none}}
+@media(max-width:640px){.stage{grid-template-columns:minmax(0,1fr)}.json{margin:-40px 8px 0;min-height:0;font-size:11.5px}.sheet{transform:rotateZ(-1.5deg)}
+ .pipe-h{display:none}.pipe-v{display:block}.scroll-cue{display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.rv,.split .w>span{opacity:1;transform:none}}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body class="lock">
+<div id="loader" aria-hidden="true"><div class="num" id="lnum">0</div><div class="msg" id="lmsg">booting retrieval index</div><div class="bar"><i id="lbar"></i></div></div>
+<canvas id="gl" aria-hidden="true"></canvas><div class="stagec" aria-hidden="true">particles: <b id="stg">neural core</b></div>
+<div class="cur" id="cur"></div><div class="ring" id="ring"></div>
+
+<nav id="nav"><div class="wrap"><a class="logo" href="#top"><i></i>Alphin Das</a><a class="l" href="#parser">What I build</a><a class="l" href="#work">Impact</a><a class="l" href="#rag">RAG</a><a class="l" href="#projects">Projects</a><a class="l" href="#ask">Ask</a><a class="l" href="#contact">Contact</a></div></nav>
+
+<header class="hero" id="top">
+ <canvas id="field" aria-label="Particles forming the name Alphin Das"></canvas>
+ <div class="wrap">
+  <h1 class="nm" id="nm" aria-label="Alphin Das"><span class="ln2">ALPHIN</span><span class="ln2">DAS</span></h1>
+  <span class="tag"><i></i>AI Engineer at SwarmLens, open to new roles</span>
+  <div class="role">I build <span class="scr" id="scr">AI agents</span></div>
+  <p>AI agents, RAG systems and document intelligence that work on real company data, not demos. Shipped to production on live client data.</p>
+  <div class="btns"><a class="btn fill mag" href="#parser">See what I build</a><a class="btn mag" href="https://github.com/alphindas">GitHub</a><a class="btn mag" href="https://www.linkedin.com/in/alphin-das">LinkedIn</a></div>
+  <div class="hint"><span class="hv">move your mouse to steer the particles, click to shatter them</span></div>
+ </div>
+ <div class="scroll-cue">scroll</div>
+</header>
+
+<div class="mq" aria-hidden="true">
+ <div class="row" id="mq1"></div><div class="row r" id="mq2"></div>
+</div>
+
+<section class="band" id="parser"><div class="wrap">
+ <h2 class="split">What I build, every day.</h2>
+ <p class="lede rv">I'm an AI engineer. I build agents that plan and use tools, retrieval systems that find the right evidence, pipelines that read messy documents, and models that forecast what happens next. Pick one and watch it run.</p>
+ <div class="tabs rv" role="tablist" aria-label="Capabilities">
+  <button class="tab on" role="tab" aria-selected="true" data-t="agents"><b>AI agents</b><span>LangGraph, tools, human approval</span></button>
+  <button class="tab" role="tab" aria-selected="false" data-t="doc"><b>Document AI</b><span>OCR, LLM extraction, schemas</span></button>
+  <button class="tab" role="tab" aria-selected="false" data-t="fc"><b>Forecasting</b><span>P10 / P50 / P90 predictions</span></button>
+  <a class="tab" href="#rag"><b>RAG</b><span>has its own demo below ↓</span></a>
+ </div>
+ <div class="parse">
+  <div class="pane-txt">
+   <div class="pt" data-t="agents"><h3>Multi-agent workflows that do real work</h3><p>I design agent systems with LangGraph: a planner splits the job, specialist agents call tools like search and extraction, every claim is checked against its source, and a person approves anything risky. At SwarmLens these agents review risk across thousands of records.</p><ul class="caps"><li>LangGraph, CrewAI, MCP, function calling</li><li>Tool orchestration with retries and state</li><li>Guardrails, citation checks, human-in-the-loop</li></ul></div>
+   <div class="pt" data-t="doc" hidden><h3>Messy PDF in, clean data out</h3><p>Shown here on my own resume. A scan comes in, the pipeline finds each field and returns structured, validated data with every value traced to its source line. At work, it runs on live client reports: 679 reports and 603 tables parsed.</p><ul class="caps"><li>Docling, PyMuPDF, pdfplumber, Tesseract OCR</li><li>Gemini and OpenAI with structured outputs</li><li>Pydantic schema validation</li></ul></div>
+   <div class="pt" data-t="fc" hidden><h3>Forecasts with honest uncertainty</h3><p>My LookAhead workflow predicts the next 6 days of activity as a range: a likely value (P50) inside low and high bounds (P10 to P90). Tested on 42 past days, it hit 81% accuracy and lifted plan-to-actual alignment from 61% to 88%.</p><ul class="caps"><li>Leakage-free rolling backtests</li><li>Probabilistic P10 / P50 / P90 outputs</li><li>Agentic workflow around the model</li></ul></div>
+   <div class="btns"><button class="btn mag" id="replay" type="button">Run it again</button></div>
+  </div>
+  <div class="panes">
+   <div class="pane" data-t="agents">
+    <div class="ag">
+     <div class="ag-graph"><svg viewBox="0 0 420 210" aria-hidden="true">
+      <path class="ag-e" d="M70 105 L170 45"/><path class="ag-e" d="M70 105 L170 105"/><path class="ag-e" d="M70 105 L170 165"/><path class="ag-e" d="M230 45 L330 105"/><path class="ag-e" d="M230 105 L330 105"/><path class="ag-e" d="M230 165 L330 105"/>
+      <g class="ag-n" data-n="plan"><circle cx="50" cy="105" r="26"/><text x="50" y="109">Plan</text></g>
+      <g class="ag-n" data-n="search"><circle cx="200" cy="45" r="26"/><text x="200" y="49">Search</text></g>
+      <g class="ag-n" data-n="extract"><circle cx="200" cy="105" r="26"/><text x="200" y="109">Extract</text></g>
+      <g class="ag-n" data-n="analyst"><circle cx="200" cy="165" r="26"/><text x="200" y="169">Analyst</text></g>
+      <g class="ag-n" data-n="verify"><circle cx="360" cy="105" r="28"/><text x="360" y="109">Verify</text></g>
+     </svg></div>
+     <div class="ag-log" id="aglog" aria-live="off"></div>
+     <div class="ag-ok" id="agok"><span>Awaiting human approval</span><button class="btn fill" id="agapp" type="button">Approve</button></div>
+    </div>
+    <div class="demo-note">illustrative run of a risk-review workflow</div>
+   </div>
+   <div class="pane" data-t="doc" hidden>  <div class="stage" aria-label="A scanned resume being parsed into JSON">
+   <div class="sheet" aria-hidden="true">
+    <div class="beam" id="beam"></div>
+    <div class="n"><span class="f" data-i="0">Alphin Das</span></div>
+    <div class="c">Ernakulam (Kochi), Kerala, alphindas123@gmail.com</div>
+    <div class="h">SUMMARY</div>
+    <div class="l"><span class="f" data-i="1">AI Engineer</span> building document intelligence, hybrid RAG and multi-agent workflows for enterprise reports.</div>
+    <div class="h">EXPERIENCE</div>
+    <div><b>AI Engineer</b> | <span class="f" data-i="2">SwarmLens Technologies</span>, Kochi</div>
+    <div class="l">• Universal parser: <span class="f" data-i="3">679 reports, 603 tables</span>, live client data.</div>
+    <div class="l">• Hybrid RAG with Gemini embeddings, ChromaDB, BM25, RRF.</div>
+    <div class="l">• Retrieval eval: <span class="f" data-i="4">90.8% Recall@30</span>, 20.4 ms latency.</div>
+    <div class="l">• LookAhead forecasting: alignment <span class="f" data-i="5">61% → 88%</span>.</div>
+    <div class="h">SKILLS</div>
+    <div class="l"><span class="f" data-i="6">Python, FastAPI, LangGraph, RAG, OCR, LoRA</span>, Docker, AWS.</div>
+    <div class="h">EDUCATION</div>
+    <div class="l"><span class="f" data-i="7">B.Tech CSE (AI)</span>, Adi Shankara Institute, 2022 – 2026</div>
+   </div>
+   <div class="json"><div class="t"><i></i><i></i><i></i><span>parse(resume.pdf)</span></div><div id="jout"></div><div class="ok" id="ok">✓ 8 fields, schema valid, all traced to source</div></div>
+  </div></div>
+   <div class="pane" data-t="fc" hidden>
+    <div class="fc"><svg id="fcsvg" viewBox="0 0 560 300" aria-label="Forecast chart with P10 to P90 band, P50 line and actual values"></svg>
+     <div class="fc-k"><span class="k1">P10–P90 range</span><span class="k2">P50 forecast</span><span class="k3">actual</span></div></div>
+    <div class="demo-note">illustrative curve; accuracy figures are real</div>
+   </div>
+  </div>
+ </div>
+</div></section>
+
+<section class="band" id="work" style="background:linear-gradient(180deg,var(--bg),var(--bg2))"><div class="wrap">
+ <h2 class="split">Numbers from production, not from tutorials.</h2>
+ <p class="lede rv">Real results from AssureLens, a multi-tenant document intelligence platform at SwarmLens.</p>
+ <svg width="0" height="0" style="position:absolute"><defs><linearGradient id="gr" x1="0" x2="1"><stop offset="0" stop-color="#7fe3ff"/><stop offset="1" stop-color="#ff3ea5"/></linearGradient></defs></svg>
+ <div class="metrics" id="metrics"></div>
+</div></section>
+
+<section class="kin" aria-hidden="true">
+ <div class="kl" data-d="-1">RETRIEVE <i>✦</i> REASON <i>✦</i> RESPOND <i>✦</i> RETRIEVE <i>✦</i> REASON <i>✦</i> RESPOND</div>
+ <div class="kl o" data-d="1">CHUNK <i>✦</i> EMBED <i>✦</i> FUSE <i>✦</i> RERANK <i>✦</i> CITE <i>✦</i> CHUNK <i>✦</i> EMBED <i>✦</i> FUSE</div>
+</section>
+
+<section class="band" id="rag"><div class="wrap">
+ <h2 class="split">Watch RAG answer a question.</h2>
+ <p class="lede rv">Scroll slowly. One question moves through the same steps my production pipelines use, from raw report to a cited answer.</p>
+ <div class="rag">
+  <div class="rstage-wrap"><div class="rstage" id="rstage" data-step="0">
+   <div class="rq"><span class="rq-l">Question</span><span id="rqt"></span><span class="caret"></span></div>
+   <div class="rstep"><b id="rsn">1 of 5</b> <span id="rsl">Question arrives</span></div>
+   <div class="rlegend"><span class="lk">keyword match</span><span class="ls">meaning match</span></div>
+   <div id="rcards"></div>
+   <div class="rans" id="rans"><div class="ra-h">Answer, grounded in 3 chunks</div><p id="rat"></p><div class="ra-f"><span class="pill ok2">✓ faithfulness check passed</span><span class="pill">every claim cited</span></div></div>
+   <div class="rdemo">illustrative demo data</div>
+  </div></div>
+  <div class="rsteps">
+   <div class="rs" data-s="0"><div class="rs-in"><span class="rs-n">Step 1</span><h3>A question arrives</h3><p>Someone asks about a maintenance report: <b>why did pump P-2 stop on day 12?</b> The answer is buried somewhere in a long document.</p></div></div>
+   <div class="rs" data-s="1"><div class="rs-in"><span class="rs-n">Step 2</span><h3>Break the report into chunks</h3><p>The document is split into small, meaningful pieces. Good chunking matters: in my RAG project, redesigning it fixed answers that mixed up facts from different documents.</p></div></div>
+   <div class="rs" data-s="2"><div class="rs-in"><span class="rs-n">Step 3</span><h3>Search two ways at once</h3><p><b class="tc">BM25</b> finds exact words like "P-2" and "day 12". <b class="tm">Embeddings</b> find meaning, like "worn seal" for a pump that stopped, even with no shared words.</p></div></div>
+   <div class="rs" data-s="3"><div class="rs-in"><span class="rs-n">Step 4</span><h3>Fuse and rerank</h3><p>Reciprocal rank fusion merges both lists. Then a cross-encoder reads each chunk against the question and puts the truly useful ones on top.</p></div></div>
+   <div class="rs" data-s="4"><div class="rs-in"><span class="rs-n">Step 5</span><h3>Answer with citations</h3><p>The LLM answers only from the top chunks and cites each one, so every sentence can be checked. Then the answer is scored for faithfulness before anyone relies on it.</p></div></div>
+  </div>
+ </div>
+</div></section>
+
+<section class="hz" id="projects"><div class="pin">
+ <div class="wrap head"><h2 class="split">Things I've built.</h2><div class="prog"><i id="prog"></i></div></div>
+ <div class="track" id="track"></div>
+</div></section>
+
+<section class="band" id="ask" style="background:var(--bg2)"><div class="wrap">
+ <h2 class="split">Don't read my resume. Query it.</h2>
+ <div class="askgrid">
+  <div class="rv">
+   <p class="lede" style="margin-top:0">A real search engine running in your browser. It ranks notes about my work with BM25, the keyword half of my hybrid RAG pipelines, plus query expansion.</p>
+   <div class="term"><div class="bar"><i></i><i></i><i></i></div>
+    <form id="qf" role="search"><label for="qi" style="position:absolute;left:-9999px">Ask a question</label><input id="qi" autocomplete="off" placeholder="has he shipped to production?"><button class="btn fill mag" type="submit">Search</button></form>
+    <div class="chips" id="chips"></div>
+   </div>
+   <p class="note">No LLM, no server: 22 short notes scored live. Match is BM25 relevance scaled to the best result.</p>
+  </div>
+  <div class="hits" id="hits" aria-live="polite"></div>
+ </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+ <h2 class="split">Toolkit.</h2>
+ <div class="skg" id="skg"></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+ <h2 class="split">The path so far.</h2>
+ <div class="tl" id="tl"><span class="fillv" id="tlf"></span><ol>
+  <li class="rv"><time>2022 – 2026</time><h3>B.Tech, Computer Science (Artificial Intelligence)</h3><p>Adi Shankara Institute of Engineering and Technology, Kalady. Certified in Deep Learning (NPTEL, IIT Ropar) and Data Science (IBM).</p></li>
+  <li class="rv"><time>May 2026</time><h3>AI Engineer intern, SwarmLens Technologies</h3><p>Joined an early-stage agentic AI company at Infopark, Kochi, to build AssureLens.</p></li>
+  <li class="rv"><time>Then</time><h3>Converted to full-time AI Engineer</h3><p>After my universal parsing pipeline went live on client data. Now building hybrid RAG, multi-agent risk workflows and forecasting.</p></li>
+  <li class="rv"><time>Next</time><h3>Your team?</h3><p>Looking for AI engineering roles in RAG, agents, document AI and LLM evaluation, in India or remote.</p></li>
+ </ol></div>
+</div></section>
+
+<section class="band contact" id="contact"><div class="wrap">
+ <div class="big" id="big">Let's build.</div>
+ <a class="mail mag" id="mail" href="mailto:alphindas123@gmail.com">alphindas123@gmail.com</a>
+ <div class="btns"><button class="btn fill mag" id="copy" type="button">Copy email</button><a class="btn mag" href="https://www.linkedin.com/in/alphin-das">LinkedIn</a><a class="btn mag" href="https://github.com/alphindas">GitHub</a></div>
+</div></section>
+<footer><div class="wrap"><span>Alphin Das, Kochi, Kerala</span><span>Hand-built: particles, parser and search all run in your browser.</span></div></footer>
+
+<script>
+{
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+
+/* ---------- WebGL particle world ---------- */
+var GL=false;
+try{if(window.THREE){const t=document.createElement('canvas');GL=!!(t.getContext('webgl')||t.getContext('experimental-webgl'))}}catch(e){GL=false}
+const nm=$('#nm');nm.querySelectorAll('.ln2').forEach((l,li)=>{l.innerHTML=[...l.textContent].map((c,i)=>`<span class="ch" style="transition-delay:${(li*6+i)*55}ms">${esc(c)}</span>`).join('')});
+function revealName(){nm.classList.add('in')}
+if(matchMedia('(hover:none)').matches){const h=document.querySelector('.hv');if(h)h.textContent='tap the particles to shatter them, scroll to reshape them'}
+if(GL){document.documentElement.classList.add('gl');
+ const T=THREE,mob=innerWidth<700,N=mob?6000:13000,R=()=>Math.random(),G=()=>{let u=0,v=0;while(!u)u=R();while(!v)v=R();return Math.sqrt(-2*Math.log(u))*Math.cos(6.283*v)};
+ const mk=f=>{const a=new Float32Array(N*3);for(let i=0;i<N;i++){const [x,y,z]=f(i);a[i*3]=x;a[i*3+1]=y;a[i*3+2]=z}return a};
+ const sphere=mk(i=>{const k=i+.5,ph=Math.acos(1-2*k/N),th=Math.PI*(1+Math.sqrt(5))*k,r=3*(1+(R()-.5)*.08);return[r*Math.cos(th)*Math.sin(ph),r*Math.sin(th)*Math.sin(ph),r*Math.cos(ph)]});
+ const docS=mk(i=>{const w=4.2,h=5.6,q=R();let x,y;
+  if(q<.12){const e=R()*4;x=e<1?-w/2+R()*w:e<2?-w/2+R()*w:e<3?-w/2:w/2;y=e<1?h/2:e<2?-h/2:-h/2+R()*h}
+  else if(q<.2){x=-1.2+R()*2.4;y=2.2+R()*.35}
+  else{const row=Math.floor(R()*20),len=.45+((row*7919)%10)/10*.5;x=-w/2+.35+R()*(w-.7)*len;y=1.7-row*.19+(R()-.5)*.04}
+  const z=(R()-.5)*.06,c=Math.cos(-.45),sn=Math.sin(-.45);return[x*c+z*sn,y,-x*sn+z*c]});
+ const helix=mk(i=>{const t=(i/N)*Math.PI*10-Math.PI*5,y=t*.42,q=R();
+  if(q<.42)return[Math.cos(t)*1.6+G()*.05,y,Math.sin(t)*1.6+G()*.05];
+  if(q<.84)return[Math.cos(t+Math.PI)*1.6+G()*.05,y,Math.sin(t+Math.PI)*1.6+G()*.05];
+  const tt=Math.round(t*2)/2,u=R()*2-1;return[Math.cos(tt)*1.6*u,tt*.42,Math.sin(tt)*1.6*u]});
+ const C=[...Array(26)].map(()=>{const v=[G(),G(),G()],l=Math.hypot(...v);const r=1.5+R()*2.3;return v.map(x=>x/l*r)});
+ const E=[];C.forEach((a,i)=>{C.map((b,j)=>[j,Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2])]).filter(x=>x[0]!==i).sort((x,y)=>x[1]-y[1]).slice(0,2).forEach(([j])=>E.push([i,j]))});
+ const net=mk(i=>{if(R()<.55){const c=C[i%C.length],s=.16+(i%3)*.05;return[c[0]+G()*s,c[1]+G()*s,c[2]+G()*s]}
+  const [a,b]=E[i%E.length].map(k=>C[k]),t=R();return[a[0]+(b[0]-a[0])*t+G()*.02,a[1]+(b[1]-a[1])*t+G()*.02,a[2]+(b[2]-a[2])*t+G()*.02]});
+ const gal=mk(i=>{const arm=i%3,r=Math.pow(R(),.7)*5.2,an=r*1.15+arm*2.094+G()*.18*(1+r*.15);return[Math.cos(an)*r,G()*.12*(5.5-r)*.3,Math.sin(an)*r]});
+ const SH=[sphere,docS,helix,net,gal],NAMES=['neural core','document page','data helix','agent network','galaxy of ideas'];
+ const pos=new Float32Array(sphere),posB=new Float32Array(sphere),col=new Float32Array(N*3),rnd=new Float32Array(N);
+ const P1=[.5,.89,1],P2=[1,.24,.65],P3=[.95,.65,.35];
+ for(let i=0;i<N;i++){const q=R(),c=q<.62?P1:q<.92?P2:P3,b=.75+R()*.25;col.set([c[0]*b,c[1]*b,c[2]*b],i*3);rnd[i]=R()}
+ const geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(pos,3));geo.setAttribute('pB',new T.BufferAttribute(posB,3));geo.setAttribute('color',new T.BufferAttribute(col,3));geo.setAttribute('rnd',new T.BufferAttribute(rnd,1));
+ const U={uTime:{value:0},uSize:{value:(mob?70:66)*Math.min(1.5,devicePixelRatio||1)},uAlpha:{value:1},uBurst:{value:0},uMix:{value:0}};
+ const mat=new T.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,blending:T.AdditiveBlending,
+  vertexShader:`uniform float uTime,uSize,uBurst,uMix;attribute vec3 color;attribute vec3 pB;attribute float rnd;varying vec3 vC;varying float vA;
+   void main(){float m=clamp(uMix*1.25-rnd*.25,0.,1.);m=m*m*(3.-2.*m);vec3 p=mix(position,pB,m)*(1.+uBurst*(0.6+rnd));p+=0.05*vec3(sin(uTime*.9+rnd*31.),cos(uTime*.7+rnd*23.),sin(uTime*.8+rnd*17.));
+   vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;gl_PointSize=uSize*(.45+rnd*.9)/-mv.z;vC=color;vA=.6+.4*sin(uTime*2.2+rnd*50.);}`,
+  fragmentShader:`uniform float uAlpha;varying vec3 vC;varying float vA;void main(){float d=length(gl_PointCoord-.5);if(d>.5)discard;float a=pow(1.-d*2.,1.6);gl_FragColor=vec4(vC*a*1.5,a*uAlpha*vA);}`});
+ const pts=new T.Points(geo,mat),grp=new T.Group();grp.add(pts);
+ const ren=new T.WebGLRenderer({canvas:$('#gl'),alpha:true,antialias:false,powerPreference:'high-performance'});ren.setPixelRatio(Math.min(1.5,devicePixelRatio||1));
+ const scene=new T.Scene(),cam=new T.PerspectiveCamera(52,1,.1,100);cam.position.z=10;scene.add(grp);
+ const fit=()=>{ren.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()};fit();addEventListener('resize',fit);
+ const anchors=['#top','#parser','#work','#projects','#contact'].map(q=>$(q));
+ const X=mob?[0,0,0,0,0]:[3.2,-3.4,3.4,0,0],Y=mob?[1.6,0,0,0,0]:[.4,0,0,0,-.5],A=[1,.28,.32,.4,.95],S=mob?[.72,.6,.6,.7,.75]:[1,1,1,1.05,1.1];
+ let tx=0,ty=0,mxN=0,myN=0,lastStage=-1,burstT=-9,pair=-1,mixV=0;
+ addEventListener('pointermove',e=>{mxN=e.clientX/innerWidth-.5;myN=e.clientY/innerHeight-.5});
+ $('.hero').addEventListener('click',e=>{if(!e.target.closest('a,button'))burstT=performance.now()});
+ const sm=x=>x*x*(3-2*x),L=(a,b,t)=>a+(b-a)*t,stg=$('#stg');
+ let tops=[];const meas=()=>tops=anchors.map(a=>a.offsetTop);meas();addEventListener('resize',meas);setTimeout(meas,1500);setTimeout(meas,4000);
+ const frame=now=>{const y=scrollY+innerHeight*.45;let k=0;
+  for(let i=0;i<tops.length-1;i++){if(y>=tops[i]){const span=Math.max(1,(i===0?tops[1]-innerHeight*.45:tops[i+1]-tops[i]));k=i+Math.min(1,Math.max(0,(y-(i===0?innerHeight*.45:tops[i]))/span))}}
+  if(y>=tops[4])k=4;
+  const i0=Math.min(3,Math.floor(k)),f=sm(Math.min(1,Math.max(0,(k-i0-.25)/.5))),a=SH[i0],b=SH[i0+1];
+  if(i0!==pair){pair=i0;pos.set(a);posB.set(b);geo.attributes.position.needsUpdate=true;geo.attributes.pB.needsUpdate=true;mixV=f}mixV+=(f-mixV)*.08;U.uMix.value=mixV;
+  const st=Math.round(k);if(st!==lastStage){lastStage=st;stg.textContent=NAMES[st]}stg.parentNode.style.opacity=k>3.85?0:1;
+  grp.position.x+=(L(X[i0],X[i0+1],f)-grp.position.x)*.06;grp.position.y+=(L(Y[i0],Y[i0+1],f)-grp.position.y)*.06;
+  const sc=L(S[i0],S[i0+1],f);grp.scale.setScalar(grp.scale.x+(sc-grp.scale.x)*.06);U.uAlpha.value=L(A[i0],A[i0+1],f);
+  tx+=(mxN*.9-tx)*.05;ty+=(myN*.6-ty)*.05;const t=now*.001;U.uTime.value=t;
+  pts.rotation.y=t*(reduce?0:.12)+tx;pts.rotation.x=ty+(i0===1&&f<.5?0:Math.sin(t*.2)*.15);
+  const bt=(now-burstT)/1000;U.uBurst.value=bt>0&&bt<1.4?Math.sin(Math.min(1,bt/1.4)*Math.PI)*(bt<.25?bt/.25:1)*.9:0;
+  ren.render(scene,cam);requestAnimationFrame(frame)};
+ requestAnimationFrame(frame)}
+
+/* smooth scroll */
+const startLenis=()=>{if(!window.Lenis||reduce)return;const ln=new Lenis({lerp:.085,smoothWheel:true});const r=t=>{ln.raf(t);requestAnimationFrame(r)};requestAnimationFrame(r);
+ document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const t=$(a.getAttribute('href'));if(t){e.preventDefault();ln.scrollTo(t,{offset:-60,duration:1.6})}})};
+
+/* ---------- loader ---------- */
+const msgs=['booting retrieval index','loading 10,879 records','warming up embeddings','reranking candidates','ready'];
+let lv=0;const lnum=$('#lnum'),lbar=$('#lbar'),lmsg=$('#lmsg');
+const tick=()=>{lv+=Math.max(1,Math.round((100-lv)*.09));if(lv>100)lv=100;lnum.textContent=lv;lbar.style.width=lv+'%';lmsg.textContent=msgs[Math.min(4,Math.floor(lv/22))];
+ if(lv<100)setTimeout(tick,reduce?5:38);else setTimeout(()=>{$('#loader').classList.add('out');document.body.classList.remove('lock');startHero()},250)};
+tick();
+
+/* ---------- cursor ---------- */
+const cur=$('#cur'),ring=$('#ring');let mx=innerWidth/2,my=innerHeight/2,rx=mx,ry=my;
+addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY;cur.style.transform=`translate(${mx-3.5}px,${my-3.5}px)`});
+cur.style.transform='translate(-50px,-50px)';
+(function loop(){rx+=(mx-rx)*.16;ry+=(my-ry)*.16;ring.style.transform=`translate(${rx-ring.offsetWidth/2}px,${ry-ring.offsetHeight/2}px)`;requestAnimationFrame(loop)})();
+document.addEventListener('pointerover',e=>{if(e.target.closest('a,button,input,.card'))ring.classList.add('big')});
+document.addEventListener('pointerout',e=>{if(e.target.closest('a,button,input,.card'))ring.classList.remove('big')});
+
+/* magnetic buttons */
+document.addEventListener('pointermove',e=>{const b=e.target.closest('.mag');$$('.mag').forEach(x=>{if(x!==b)x.style.transform=''});
+ if(!b||reduce)return;const r=b.getBoundingClientRect();b.style.transform=`translate(${(e.clientX-r.left-r.width/2)*.25}px,${(e.clientY-r.top-r.height/2)*.35}px)`});
+
+/* nav hide on scroll down */
+let ly=0;addEventListener('scroll',()=>{const y=scrollY,n=$('#nav');n.classList.toggle('solid',y>40);n.classList.toggle('hide',y>ly&&y>500);ly=y},{passive:true});
+
+/* ---------- particle hero ---------- */
+const cv=$('#field'),cx=cv.getContext('2d');let W,H,DPR,P=[],targets=[],shapeI=0;
+const words=['ALPHIN DAS','AI ENGINEER','RAG + AGENTS','PDF → DATA'];
+const sample=txt=>{const o=document.createElement('canvas'),c=o.getContext('2d');o.width=W;o.height=H;
+ c.font=`900 100px Unbounded, Overpass, sans-serif`;const fs=Math.min(100*(W*(W<700?.9:.78))/c.measureText(txt).width,H*.26);
+ c.font=`900 ${fs}px Unbounded, Overpass, sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillStyle='#fff';
+ c.fillText(txt,W/2,H*(W<700?.32:.36));const d=c.getImageData(0,0,W,H).data,pts=[],step=W<700?3:Math.max(4,Math.round(W/300));
+ for(let y=0;y<H;y+=step)for(let x=0;x<W;x+=step)if(d[(y*W+x)*4+3]>128)pts.push([x,y]);
+ for(let i=pts.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[pts[i],pts[j]]=[pts[j],pts[i]]}return pts};
+const size=()=>{DPR=Math.min(2,devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*DPR;cv.height=H*DPR;cx.setTransform(DPR,0,0,DPR,0,0);
+ targets=words.map(sample);const n=Math.min(4200,Math.max(...targets.map(t=>t.length)));
+ while(P.length<n)P.push({x:Math.random()*W,y:Math.random()*H,vx:0,vy:0,c:Math.random()<.22?1:0,s:Math.random()*1.4+(W<700?.9:1.3)});P.length=n;assign()};
+const assign=()=>{const t=targets[shapeI];P.forEach((p,i)=>{if(i<t.length){p.tx=t[i][0];p.ty=t[i][1];p.free=false}else{p.free=true;p.tx=Math.random()*W;p.ty=Math.random()*H}})};
+let pm={x:-999,y:-999},heroOn=false;
+cv.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();pm={x:e.clientX-r.left,y:e.clientY-r.top}});
+cv.addEventListener('pointerleave',()=>pm={x:-999,y:-999});
+cv.addEventListener('click',()=>{P.forEach(p=>{const a=Math.random()*6.28,s=Math.random()*18+6;p.vx+=Math.cos(a)*s;p.vy+=Math.sin(a)*s})});
+const draw=t=>{cx.clearRect(0,0,W,H);cx.globalCompositeOperation='lighter';
+ for(const p of P){let ax=(p.tx-p.x)*(p.free?.002:.045),ay=(p.ty-p.y)*(p.free?.002:.045);
+  if(p.free){ax+=Math.sin(t*.0006+p.ty)*.03;ay+=Math.cos(t*.0005+p.tx)*.03}
+  const dx=p.x-pm.x,dy=p.y-pm.y,d2=dx*dx+dy*dy;if(d2<12000){const f=(12000-d2)/12000*2.4,d=Math.sqrt(d2)||1;ax+=dx/d*f;ay+=dy/d*f}
+  p.vx=(p.vx+ax)*.86;p.vy=(p.vy+ay)*.86;p.x+=p.vx;p.y+=p.vy;
+  const sp=Math.min(1,Math.hypot(p.vx,p.vy)/6);
+  cx.fillStyle=p.c?`rgba(255,62,165,${p.free?.35:.95})`:`rgba(${127+sp*128|0},${227-sp*100|0},255,${p.free?.25:.9})`;
+  cx.fillRect(p.x,p.y,p.s,p.s)}
+ if(heroOn)requestAnimationFrame(draw)};
+function startHero(){if(GL){revealName();startScramble();return}size();document.fonts&&document.fonts.ready.then(()=>size());heroOn=true;requestAnimationFrame(draw);
+ if(!reduce)setInterval(()=>{if(scrollY<innerHeight){shapeI=(shapeI+1)%words.length;assign()}},4200);startScramble()}
+let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(size,200)});
+new IntersectionObserver(([e])=>{const was=heroOn;heroOn=e.isIntersecting;if(heroOn&&!was&&W)requestAnimationFrame(draw)}).observe(cv);
+
+/* role text scramble */
+function startScramble(){const roles=['AI agents','hybrid RAG pipelines','document intelligence','multi-agent workflows','LLM evaluations','forecasting models'],el=$('#scr'),ch='!<>-_\\/[]{}=+*^?#01';let ri=0;
+ const go=to=>{const from=el.textContent,len=Math.max(from.length,to.length),q=[];for(let i=0;i<len;i++){const s=Math.random()*18|0;q.push([from[i]||'',to[i]||'',s,s+(Math.random()*18|0)])}
+  let f=0;const up=()=>{let out='',done=0;for(const [a,b,s,e] of q){if(f>=e){done++;out+=b}else if(f>=s)out+=`<span style="color:var(--mg)">${esc(ch[Math.random()*ch.length|0])}</span>`;else out+=esc(a)}
+   el.innerHTML=out;if(done<q.length){f++;requestAnimationFrame(up)}};up()};
+ if(!reduce)setInterval(()=>{ri=(ri+1)%roles.length;go(roles[ri])},3000)}
+
+/* ---------- marquee ---------- */
+const m1=['Python','RAG','LangGraph','FastAPI','Document AI','OCR','Multi-Agent','Hybrid Search','LoRA','Evaluations'],m2=['ChromaDB','BM25','Gemini','OpenAI','Claude','Ollama','Docker','AWS','RAGAS','Guardrails','MCP','PyTorch'];
+const fill=(el,a)=>el.innerHTML=[...a,...a,...a,...a].map(x=>`<span>${esc(x)}</span>`).join('');fill($('#mq1'),m1);fill($('#mq2'),m2);
+
+/* ---------- split headings + reveals ---------- */
+$$('.split').forEach(h=>{h.innerHTML=h.textContent.split(' ').map((w,i)=>`<span class="w"><span style="transition-delay:${i*60}ms">${esc(w)}</span></span>`).join(' ')});
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.18});
+$$('.rv,.split,#big').forEach(x=>io.observe(x));
+
+/* ---------- parser ---------- */
+const J=[['{','',null],['  "name": ','"Alphin Das",',0],['  "role": ','"AI Engineer",',1],['  "company": ','"SwarmLens",',2],['  "parsed": ','{"reports": 679, "tables": 603},',3],
+ ['  "recall_at_30": ','0.908,',4],['  "alignment": ','"61% → 88%",',5],['  "stack": ','["Python", "FastAPI", "LangGraph", "RAG", "OCR", "LoRA"],',6],['  "degree": ','"B.Tech CSE (AI)"',7],['}','',null]];
+const jout=$('#jout');jout.innerHTML=J.map(([k,v,i])=>{const m=k.match(/"(.+)"/);const kk=m?k.replace(m[0],`<span class="k">${m[0]}</span>`):k;
+ return `<div class="ln" data-i="${i??''}">${kk}${v?`<span class="${v.startsWith('"')?'s':'v'}">${esc(v)}</span>`:''}</div>`}).join('');
+const lines=[...jout.children],fields=$$('.f'),beam=$('#beam'),ok=$('#ok');let timers=[];
+const runParse=()=>{timers.forEach(clearTimeout);timers=[];lines.forEach(l=>l.classList.remove('on'));fields.forEach(f=>f.classList.remove('got'));ok.classList.remove('on');beam.classList.remove('go');void beam.offsetWidth;
+ if(reduce){lines.forEach(l=>l.classList.add('on'));fields.forEach(f=>f.classList.add('got'));ok.classList.add('on');return}
+ beam.classList.add('go');lines[0].classList.add('on');
+ fields.forEach((f,n)=>timers.push(setTimeout(()=>{f.classList.add('got');lines.find(l=>l.dataset.i==f.dataset.i)?.classList.add('on')},500+n*400)));
+ timers.push(setTimeout(()=>{lines.at(-1).classList.add('on');ok.classList.add('on')},500+fields.length*400+200))};
+/* agents demo */
+const LOG=[['plan','a','planner  ▸ task: risk review for new well report'],['plan','a','planner  ▸ split into 3 sub-tasks, assign agents'],
+ ['search','t','search   ▸ hybrid_search("pressure spike") → 4 chunks'],['extract','t','extract  ▸ parse_report(DDR_12.pdf) → 14 fields'],
+ ['analyst','a','analyst  ▸ compare with 10,879 past records'],['analyst','y','analyst  ▸ flagged 2 risks: seal wear, delay'],
+ ['verify','t','verify   ▸ check every claim against source'],['verify','g','verify   ▸ 2/2 claims cited ✓  guardrails passed ✓'],['verify','y','human    ▸ approval requested before report is sent']];
+const EDG={search:[0,3],extract:[1,4],analyst:[2,5]};let agT=[];
+const runAgents=()=>{agT.forEach(clearTimeout);agT=[];const log=$('#aglog'),ok=$('#agok');log.innerHTML='';ok.classList.remove('on');
+ $$('.ag-n').forEach(n=>n.classList.remove('on','done'));$$('.ag-e').forEach(e=>e.classList.remove('on'));$('#agapp').textContent='Approve';
+ LOG.forEach(([n,c,t],i)=>agT.push(setTimeout(()=>{$$('.ag-n').forEach(x=>x.classList.toggle('on',x.dataset.n===n));
+  const prev=i?LOG[i-1][0]:null;if(prev&&prev!==n)$(`.ag-n[data-n="${prev}"]`).classList.add('done');
+  (EDG[n]||[]).forEach(k=>$$('.ag-e')[k].classList.add('on'));if(n==='verify')[3,4,5].forEach(k=>$$('.ag-e')[k].classList.add('on'));
+  const d=document.createElement('div');d.className=c;d.textContent=t;log.append(d);while(log.children.length>8)log.firstChild.remove();
+  if(i===LOG.length-1)ok.classList.add('on')},reduce?0:300+i*650)))};
+$('#agapp').addEventListener('click',()=>{$('#agapp').textContent='Approved ✓';const d=document.createElement('div');d.className='g';d.textContent='human    ▸ approved, report sent ✓';$('#aglog').append(d);$('.ag-n[data-n="verify"]').classList.add('done')});
+
+/* forecast demo */
+const runFc=()=>{const sv=$('#fcsvg'),Wd=560,Hd=300,pl=40,pr=14,pt=16,pb=34,n=24,xs=i=>pl+i*(Wd-pl-pr)/(n-1),ys=v=>pt+(1-v/100)*(Hd-pt-pb);
+ const p50=[...Array(n)].map((_,i)=>48+18*Math.sin(i/3.2)+i*.9),w=p50.map((_,i)=>8+i*.45),act=p50.map((v,i)=>v+(Math.sin(i*2.7)*.8)*w[i]*.9);
+ const up=p50.map((v,i)=>[xs(i),ys(v+w[i])]),lo=p50.map((v,i)=>[xs(i),ys(v-w[i])]).reverse();
+ const band='M'+up.map(p=>p.join(' ')).join(' L')+' L'+lo.map(p=>p.join(' ')).join(' L')+'Z',line='M'+p50.map((v,i)=>xs(i)+' '+ys(v)).join(' L');
+ let g='';for(let v=20;v<=100;v+=20)g+=`<line class="fc-ax" x1="${pl}" x2="${Wd-pr}" y1="${ys(v)}" y2="${ys(v)}"/><text class="fc-t" x="${pl-8}" y="${ys(v)+4}" text-anchor="end">${v}</text>`;
+ g+=`<text class="fc-t" x="${pl}" y="${Hd-10}">day 1</text><text class="fc-t" x="${Wd-pr}" y="${Hd-10}" text-anchor="end">day ${n}</text>`;
+ sv.innerHTML=g+`<path class="fc-band" d="${band}" style="clip-path:inset(0 100% 0 0);transition:clip-path 1.8s ease"/><path class="fc-p50" d="${line}" pathLength="1" style="stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 2s ease .3s"/>`+
+  act.map((v,i)=>`<circle class="fc-act" cx="${xs(i)}" cy="${ys(v)}" r="4" style="opacity:0;transition:opacity .3s ${0.6+i*.07}s"/>`).join('');
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{sv.querySelector('.fc-band').style.clipPath='inset(0 0 0 0)';sv.querySelector('.fc-p50').style.strokeDashoffset=0;sv.querySelectorAll('.fc-act').forEach(c=>c.style.opacity=1)}))};
+
+/* tabs */
+let curTab='agents';const RUN={agents:runAgents,doc:runParse,fc:runFc};
+const show=t=>{curTab=t;$$('.tab[data-t]').forEach(b=>{const on=b.dataset.t===t;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
+ $$('.pt').forEach(x=>x.hidden=x.dataset.t!==t);$$('.pane').forEach(x=>x.hidden=x.dataset.t!==t);RUN[t]()};
+$$('.tab[data-t]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.t)));
+new IntersectionObserver(([e],o)=>{if(e.isIntersecting){o.disconnect();show('agents')}},{threshold:.3}).observe($('.panes'));
+$('#replay').addEventListener('click',()=>RUN[curTab]());
+
+/* ---------- metrics ---------- */
+const M=[[679,'','reports parsed, with 603 tables','Live client data',100],[90.8,'%','Recall@30 on retrieval','500 Q&A pairs',90.8],[88,'%','plan-to-actual alignment, up from 61%','42 backtested days',88],[10879,'','clean risk records from 11,312 raw','Multi-agent RAG',96],[20.4,' ms','median retrieval latency','0.737 nDCG@30',70],[81,'%','activity-prediction accuracy','LookAhead P10/P50/P90',81]];
+$('#metrics').innerHTML=M.map(([v,u,l,s,p],i)=>`<div class="m rv" style="transition-delay:${i*90}ms"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="42"/><circle class="fg" cx="50" cy="50" r="42" data-p="${p}"/></svg><div class="val" data-v="${v}" data-u="${esc(u)}">0${esc(u)}</div><div class="lab">${esc(l)}</div><div class="src">${esc(s)}</div></div>`).join('');
+$$('.m').forEach(x=>io.observe(x));
+const countUp=x=>{const val=x.querySelector('.val'),fg=x.querySelector('.fg'),v=+val.dataset.v,u=val.dataset.u,dec=v%1?1:0,t0=performance.now(),dur=reduce?1:2000;
+ fg.style.strokeDashoffset=264-264*fg.dataset.p/100;
+ const st=t=>{const k=Math.min(1,(t-t0)/dur),e2=1-Math.pow(2,-10*k);val.textContent=(v*(k>=1?1:e2)).toLocaleString('en-IN',{minimumFractionDigits:dec,maximumFractionDigits:dec})+u;if(k<1)requestAnimationFrame(st)};requestAnimationFrame(st)};
+const mio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){mio.unobserve(e.target);countUp(e.target)}}),{threshold:.5});
+$$('.m').forEach(x=>mio.observe(x));
+
+
+/* ---------- RAG scrollytelling ---------- */
+{
+const CH=[['c1','Day 11: routine inspection, all pumps running normally.'],['c2','Crew change at 06:00; safety briefing held on deck.'],['c3','Day 12: pump P-2 stopped after a sudden pressure spike.'],['c4','Weather: light rain, no impact on operations.'],
+ ['c5','Spare seals ordered for pump P-1 as routine stock.'],['c6','Root cause found: a worn seal on P-2 let pressure drop.'],['c7','Day 13: P-2 restarted after the seal was replaced.'],['c8','Pressure spikes are a common sign of seal wear.'],
+ ['c9','Budget review moved to next week.'],['c10','Pump P-2 maintenance log updated by the crew.'],['c11','Total downtime on day 12 was 6 hours.'],['c12','Next full inspection scheduled for day 20.']];
+const KW={2:'BM25 7.9',6:'BM25 3.1',9:'BM25 4.4',10:'BM25 3.6'},SE={5:'cos 0.86',7:'cos 0.81',2:'cos 0.79',6:'cos 0.74'};
+const RRF=[2,5,6,9,7],RR=[5,2,6],RRS={5:'rerank 0.97',2:'rerank 0.93',6:'rerank 0.88'};
+const stage=$('#rstage'),box=$('#rcards'),rqt=$('#rqt'),rat=$('#rat'),rans=$('#rans'),Q='Why did pump P-2 stop on day 12?';
+const LABEL=['Question arrives','Chunking the report','Hybrid search','Fusion and rerank','Cited answer'];
+box.innerHTML=CH.map(([id,t],i)=>`<div class="rc" data-i="${i}"><span class="rk"></span><span class="id">${id}</span><span class="tx">${esc(t)}</span><span class="sc"></span></div>`).join('');
+const cards=[...box.children];let step=-1,typeT,ansT;
+const place=(c,x,y,w,h,o=1)=>{c.style.width=w+'px';c.style.height=h+'px';c.style.transform=`translate(${x}px,${y}px)`;c.style.opacity=o};
+const layout=()=>{const W=stage.clientWidth,H=stage.clientHeight,mob=W<560,top=Math.max(mob?70:104,$('.rq').offsetHeight+(mob?26:46)),bot=44,ah=H-top-bot,gap=mob?8:12;
+ cards.forEach(c=>{c.className='rc';c.querySelector('.sc').textContent=''});
+ if(step<=0){const pw=Math.min(W*.62,420),ph=ah*.92,px=(W-pw)/2,py=top+ah*.04,lh=(ph-60)/12;
+  cards.forEach((c,i)=>{c.classList.add('line');place(c,px+24,py+40+i*lh,(pw-48)*(.55+((i*37)%40)/100),Math.max(5,lh*.38))});return}
+ const cols=mob?2:3,rows=Math.ceil(12/cols),cw=(W-gap*(cols+1))/cols,chh=(ah-gap*(rows-1))/rows;
+ const grid=(c,i)=>place(c,gap+(i%cols)*(cw+gap),top+Math.floor(i/cols)*(chh+gap),cw,chh);
+ if(step===1){cards.forEach(grid);return}
+ if(step===2){cards.forEach((c,i)=>{grid(c,i);const k=KW[i],s=SE[i];if(k)c.classList.add('kw');if(s)c.classList.add('se');if(!k&&!s)c.classList.add('dim');c.querySelector('.sc').textContent=[k,s].filter(Boolean).join(' + ')});return}
+ if(step===3){const lw=Math.min(W-40,560),lx=(W-lw)/2,rh=Math.min(70,(ah-gap*4)/5);
+  cards.forEach((c,i)=>{const r=RRF.indexOf(i);if(r<0){grid(c,i);c.style.opacity=.06;return}
+   c.classList.add('top');c.querySelector('.rk').textContent=r+1;c.querySelector('.sc').textContent='RRF #'+(r+1);place(c,lx,top+r*(rh+gap),lw,rh)});return}
+ if(step===4){const side=!mob,lw=side?W*.42:W-24,rh=side?Math.min(84,(ah-gap*2)/3):Math.min(56,ah*.16);
+  cards.forEach((c,i)=>{const r=RR.indexOf(i);if(r<0){c.style.opacity=0;return}
+   c.classList.add('top','cited');c.querySelector('.rk').textContent=r+1;c.querySelector('.sc').textContent=RRS[i];place(c,12,top+r*(rh+gap),lw,rh)});
+  const ax=side?lw+28:12,ay=side?top:top+3*(rh+gap)+4;Object.assign(rans.style,{left:ax+'px',top:ay+'px',width:(side?W-ax-14:W-24)+'px'})}};
+const typeQ=()=>{clearInterval(typeT);let n=0;rqt.textContent='';typeT=setInterval(()=>{rqt.textContent=Q.slice(0,++n);if(n>=Q.length)clearInterval(typeT)},reduce?0:40)};
+const ANS=[['Pump P-2 stopped on day 12 because a worn seal let the pressure drop ',null],['c6',5],[' ',null],['c3',2],['. It was restarted on day 13 after the seal was replaced ',null],['c7',6],['.',null]];
+const typeA=()=>{clearInterval(ansT);rat.innerHTML='';let pi=0,ci=0;const flat=[];ANS.forEach(([t,i])=>{if(i==null)[...t].forEach(ch=>flat.push(['c',ch]));else flat.push(['k',t,i])});
+ ansT=setInterval(()=>{const it=flat[pi++];if(!it){clearInterval(ansT);return}
+  if(it[0]==='c')rat.append(it[1]);else{const s=document.createElement('span');s.className='cite';s.textContent=it[1];s.dataset.i=it[2];rat.append(s)}},reduce?0:22)};
+rat.addEventListener('pointerover',e=>{const c=e.target.closest('.cite');cards.forEach(x=>x.style.filter='');if(c)cards.forEach((x,i)=>{if(i!=c.dataset.i&&x.classList.contains('cited'))x.style.filter='brightness(.4)'})});
+const setStep=s=>{if(s===step)return;step=s;stage.dataset.step=s;$('#rsn').textContent=(s+1)+' of 5';$('#rsl').textContent=LABEL[s];
+ $$('.rs').forEach(r=>r.classList.toggle('on',+r.dataset.s===s));layout();if(s===0)typeQ();else{clearInterval(typeT);rqt.textContent=Q}if(s===4)typeA()};
+const rio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)setStep(+e.target.dataset.s)}),{rootMargin:'-45% 0px -45% 0px'});
+$$('.rs').forEach(r=>rio.observe(r));setStep(0);new ResizeObserver(()=>layout()).observe(stage);
+}
+
+/* ---------- kinetic band ---------- */
+{const kls=$$('.kl'),kin=$('.kin');addEventListener('scroll',()=>{const r=kin.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;const k=(innerHeight-r.top)/(innerHeight+r.height);
+ kls.forEach(l=>l.style.transform=`translateX(${(+l.dataset.d>0?-35+k*30:-5-k*30)}%)`)},{passive:true})}
+
+/* ---------- projects horizontal ---------- */
+const PR=[
+ ['Production-grade RAG with observability','An end-to-end RAG system running Llama 3.2 3B on a 4 GB GPU. Dense BGE embeddings plus BM25 fused with RRF, cross-encoder reranking, and RAGAS scoring for faithfulness and context recall. Caught answers leaking facts across documents and fixed it by redesigning the chunking.',['Python','Ollama','ChromaDB','BGE','BM25','RAGAS'],''],
+ ['DoctorDoc','An open-source document intelligence pipeline for any file: scanned, digital, structured or messy. It routes each file to the right parser by type, then extracts fields that are each traced back to their source.',['Python','Docling','OCR','LLMs'],'Open source'],
+ ['NyayaAI','Legal intelligence for citizens and advocates. OCR and entity extraction feed hybrid retrieval with reranking for cited answers. LangGraph agents build case timelines, catch contradictions and draft reports, with guardrails, RBAC and audit trails.',['FastAPI','LangGraph','Hybrid RAG','Guardrails'],''],
+ ['SupportLoop','A customer-support chatbot that learns from its own conversations: a feedback data loop, A/B tests between prompt versions, and an LLM judge that scores answers before changes ship.',['Python','LLMs','A/B testing','LLM-as-a-judge'],'Current build'],
+ ['Banking77 intent classifier','LoRA fine-tuning of a transformer to sort banking customer messages into 77 intents, covering data preparation, training and evaluation.',['PyTorch','Transformers','PEFT','LoRA'],'Current build']];
+const art=i=>{const c=['#7fe3ff','#ff3ea5','#f2a65a'];let s='<svg class="art" viewBox="0 0 300 120" preserveAspectRatio="xMinYMid meet" aria-hidden="true">';
+ for(let k=0;k<5;k++)s+=`<circle cx="${30+k*60}" cy="${60+Math.sin(k+i)*28}" r="${8+((k+i)%3)*4}" fill="none" stroke="${c[(k+i)%3]}" stroke-width="2"><animate attributeName="r" values="${8+((k+i)%3)*4};${14+((k+i)%3)*4};${8+((k+i)%3)*4}" dur="${2+k*.4}s" repeatCount="indefinite"/></circle>`+(k<4?`<line x1="${30+k*60}" y1="${60+Math.sin(k+i)*28}" x2="${90+k*60}" y2="${60+Math.sin(k+1+i)*28}" stroke="rgba(127,227,255,.3)" stroke-width="1.5" stroke-dasharray="4 5"><animate attributeName="stroke-dashoffset" values="0;-18" dur="1s" repeatCount="indefinite"/></line>`:'');return s+'</svg>'};
+$('#track').innerHTML=PR.map(([t,d,st,b],i)=>`<article class="card"><div class="ix">Project ${i+1} of ${PR.length}${b?`<span class="badge">${esc(b)}</span>`:''}</div>${art(i)}<h3>${esc(t)}</h3><p>${esc(d)}</p><div class="stack">${st.map(x=>`<span>${esc(x)}</span>`).join('')}</div></article>`).join('');
+const hz=$('.hz'),track=$('#track'),prog=$('#prog');
+const hscroll=()=>{if(innerWidth<=900)return;const r=hz.getBoundingClientRect(),total=hz.offsetHeight-innerHeight,k=Math.min(1,Math.max(0,-r.top/total));
+ const max=track.scrollWidth-innerWidth;track.style.transform=`translateX(${-k*max}px)`;prog.style.width=k*100+'%'};
+addEventListener('scroll',hscroll,{passive:true});addEventListener('resize',hscroll);hscroll();
+$$('.card').forEach(c=>{c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+ c.style.setProperty('--mx',x*100+'%');c.style.setProperty('--my',y*100+'%');if(!reduce)c.style.transform=`rotateY(${(x-.5)*10}deg) rotateX(${(.5-y)*10}deg)`});
+ c.addEventListener('pointerleave',()=>c.style.transform='')});
+
+/* ---------- search ---------- */
+const D=[['Production','The universal parsing pipeline for daily drilling reports was deployed on live client data, reaching full extraction coverage on 679 reports across 3 wells and pulling 603 tables from 13 PDFs.'],
+ ['Production','Alphin joined SwarmLens as an intern; the role was converted to full-time after his universal parser was deployed in production on live client data.'],
+ ['Document AI','The parser combines Docling, PyMuPDF, pdfplumber and Tesseract OCR so scanned and digital PDFs, including broken tables, come out as structured data.'],
+ ['LLM extraction','FastAPI REST services call Gemini and OpenAI with prompt engineering, structured JSON output and Pydantic schema validation to extract fields from daily reports, end-of-well reports, drilling programs and WITSML/XML files.'],
+ ['Retrieval','A hybrid RAG pipeline uses Gemini embeddings, ChromaDB vector search, BM25 keyword search, metadata filtering and weighted reciprocal rank fusion (RRF) to give multi-agent risk workflows citation-grounded evidence.'],
+ ['Data','For the risk agents, 11,312 raw records were cleaned and structured into 10,879 risk records before indexing.'],
+ ['Evaluation','Retrieval accuracy was evaluated on 500 question and answer pairs: 90.8% Recall@30, 0.687 MRR@30, 0.737 nDCG@30 and 20.4 ms median latency.'],
+ ['Forecasting','An agentic LookAhead forecasting workflow produces leakage-free 6-day rolling P10/P50/P90 forecasts, with 81% activity-prediction accuracy over 42 backtested days.'],
+ ['Forecasting','LookAhead forecasting raised plan-to-actual activity alignment from 61% to 88%.'],
+ ['Project','The production-grade RAG project fuses dense BGE embeddings and BM25 with reciprocal rank fusion, reranks with a cross-encoder and answers with Llama 3.2 3B running locally through Ollama on a 4 GB GPU.'],
+ ['Evaluation','The RAG project is scored with RAGAS for faithfulness, context precision, context recall and answer relevancy; a chunking redesign fixed answers that leaked facts across documents.'],
+ ['Project','DoctorDoc is an open-source document intelligence pipeline that routes any file type to the right parser and extracts fields grounded in their source.'],
+ ['Agents','NyayaAI uses LangGraph multi-agent workflows with tool orchestration for case timelines, contradiction detection, evidence synthesis and report drafting.'],
+ ['Safety','NyayaAI adds guardrails such as prompt injection checks and citation grounding, plus role-based access control (RBAC) and audit trails.'],
+ ['Fine-tuning','A Banking77 project fine-tunes a transformer with LoRA using Hugging Face PEFT for 77-class intent classification, covering data preparation, training and evaluation.'],
+ ['Fine-tuning','Fine-tuning and serving toolkit: Hugging Face, LoRA, QLoRA, PEFT, quantization, Ollama and vLLM.'],
+ ['Project','SupportLoop is a customer-support chatbot with a feedback data loop, A/B testing of prompt versions and LLM-as-a-judge scoring.'],
+ ['Agents','Agent frameworks used: LangGraph, LangChain, LlamaIndex, CrewAI and MCP, with function calling, structured outputs and human-in-the-loop steps.'],
+ ['Cloud','Deployment toolkit: Docker, Kubernetes, GitHub Actions CI/CD, AWS (EC2, S3, Lambda, Bedrock), Azure OpenAI, Linux, PostgreSQL, MongoDB and Redis.'],
+ ['Languages','Programming languages: Python and C, plus SQL. Backend work uses FastAPI, Flask, Pydantic, Pandas and NumPy.'],
+ ['Education','B.Tech in Computer Science (Artificial Intelligence), Adi Shankara Institute of Engineering and Technology, 2022 to 2026. Certifications in Deep Learning (NPTEL, IIT Ropar) and Data Science (IBM).'],
+ ['Contact','Based in Kochi, Kerala, India. Open to AI engineering roles in India or remote. Email alphindas123@gmail.com.']];
+const STOP=new Set('a an the and or of to in on for with is are was were be by from his he it its this that as at do does did has have what which who how can any into than then so i me my you your about'.split(' '));
+const EXP={accurate:['accuracy','recall','evaluated'],accuracy:['recall','evaluated'],production:['deployed','live','client'],shipped:['deployed','production','live'],ship:['deployed','production'],deployed:['production','live'],finetune:['lora','peft','fine'],tune:['lora','peft'],agent:['agents','langgraph','multi'],agents:['langgraph','crewai','multi'],frameworks:['langgraph','langchain','crewai'],rag:['retrieval','hybrid','rrf','bm25'],search:['retrieval','bm25','hybrid'],pdfs:['ocr','parser','scanned'],pdf:['pdfs','ocr','parser'],scanned:['ocr','tesseract','pdfs'],ocr:['tesseract','scanned','parser'],cloud:['aws','docker','kubernetes'],languages:['python','programming'],language:['python','programming'],safe:['guardrails','safety','rbac'],safety:['guardrails','injection'],hire:['open','roles','contact'],email:['contact'],degree:['education','b.tech'],forecast:['forecasting','lookahead'],eval:['evaluation','ragas','recall']};
+const tok=s=>(s.toLowerCase().replace(/fine-?tun\w*/g,'finetune fine').match(/[a-z0-9@.%]+/g)||[]).map(w=>w.replace(/[.]+$/,'')).filter(w=>w&&!STOP.has(w));
+const docs=D.map(d=>tok(d[1])),N=docs.length,avg=docs.reduce((a,d)=>a+d.length,0)/N,df={};docs.forEach(d=>new Set(d).forEach(w=>df[w]=(df[w]||0)+1));
+const idf=w=>Math.log(1+(N-(df[w]||0)+.5)/((df[w]||0)+.5));
+const bm=(q,d)=>{let s=0;for(const [w,wt] of q){const f=d.filter(x=>x===w).length;if(f)s+=wt*idf(w)*f*2.2/(f+1.2*(.25+.75*d.length/avg))}return s};
+const hitsEl=$('#hits');
+const run=q=>{const base=tok(q),qm=new Map(base.map(w=>[w,1]));base.forEach(w=>(EXP[w]||[]).forEach(e=>{if(!qm.has(e))qm.set(e,.6)}));
+ if(!qm.size){hitsEl.innerHTML='<div class="empty">Type a question or pick an example. Try production, recall, agents or LoRA.</div>';return}
+ const r=docs.map((d,i)=>[i,bm(qm,d)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,3);
+ if(!r.length){hitsEl.innerHTML='<div class="empty">No note matches those words. Try production, accuracy, agents, OCR or fine-tuning.</div>';return}
+ const top=r[0][1],terms=[...qm.keys()].filter(w=>w.length>2),re=terms.length?new RegExp('\\b('+terms.map(t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')','gi'):null;
+ hitsEl.innerHTML=r.map(([i,s],n)=>{let t=esc(D[i][1]);if(re)t=t.replace(re,'<mark>$1</mark>');const p=Math.round(s/top*100);
+  return `<div class="hit"><div class="top"><b>${esc(D[i][0])}</b><span>match ${p}%${n?'':' · best'}</span></div><div class="meter"><i style="width:${p}%"></i></div><p>${t}</p></div>`}).join('')};
+const PQ=['Has he shipped to production?','How accurate is his retrieval?','Which agent frameworks?','Can he fine-tune models?','How does he handle scanned PDFs?'];
+$('#chips').innerHTML=PQ.map(p=>`<button class="chip" type="button">${esc(p)}</button>`).join('');
+const qi=$('#qi');let typing;
+const typeRun=txt=>{clearInterval(typing);qi.value='';let i=0;typing=setInterval(()=>{qi.value=txt.slice(0,++i);if(i>=txt.length){clearInterval(typing);run(txt)}},reduce?0:28)};
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)typeRun(b.textContent)});
+$('#qf').addEventListener('submit',e=>{e.preventDefault();clearInterval(typing);run(qi.value)});
+new IntersectionObserver(([e],o)=>{if(e.isIntersecting){o.disconnect();typeRun(PQ[0])}},{threshold:.3}).observe($('#ask'));
+
+/* ---------- skills ---------- */
+const SK=[['Languages and backend','Python,C,SQL,FastAPI,Flask,REST APIs,Pydantic,Pandas,NumPy'],['Generative AI and agents','OpenAI,Gemini,Claude,Function calling,Structured outputs,LangGraph,LangChain,LlamaIndex,CrewAI,MCP,Human-in-the-loop'],
+ ['Retrieval','Embeddings,Hybrid search,BM25,Reranking,Chunking,ChromaDB,FAISS,Pinecone,pgvector,Qdrant,Elasticsearch'],['Fine-tuning and serving','Hugging Face,LoRA,QLoRA,PEFT,Quantization,Ollama,vLLM'],
+ ['Evaluation and safety','RAGAS,LangSmith,LLM-as-a-judge,Golden eval sets,Guardrails,Prompt-injection defense,PII redaction,RBAC,Audit trails'],['Document AI and ML','Docling,Tesseract OCR,PyMuPDF,pdfplumber,PyTorch,TensorFlow,scikit-learn,OpenCV,MLflow'],
+ ['Cloud and DevOps','AWS,Azure OpenAI,Docker,Kubernetes,GitHub Actions,pytest,Git,Linux,PostgreSQL,MongoDB,Redis']];
+$('#skg').innerHTML=SK.map(([h,l],i)=>`<div class="sk rv" style="transition-delay:${i*70}ms"><h3>${esc(h)}</h3><div>${l.split(',').map(x=>`<span>${esc(x)}</span>`).join('')}</div></div>`).join('');
+$$('.sk').forEach(x=>io.observe(x));
+
+/* ---------- timeline fill ---------- */
+const tl=$('#tl'),tlf=$('#tlf');addEventListener('scroll',()=>{const r=tl.getBoundingClientRect(),k=Math.min(1,Math.max(0,(innerHeight*.7-r.top)/r.height));tlf.style.height=k*100+'%'},{passive:true});
+
+/* ---------- copy ---------- */
+const cb=$('#copy');cb.addEventListener('click',async()=>{try{await navigator.clipboard.writeText('alphindas123@gmail.com');cb.textContent='Copied ✓'}catch(e){cb.textContent='Select the email above'}setTimeout(()=>cb.textContent='Copy email',2200)});
+}
+</script>
+</body>
+</html>
